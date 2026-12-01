@@ -1,0 +1,1434 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>E-LKPD: Mengenal Hardware dan Software</title>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap">
+    <style>
+        :root {
+            --bg: #f4f2ee;
+            --fg: #2f3237;
+            --mut: #6f7278;
+            --card: #fbfaf7;
+            --ln: #4a4e55;
+            --hw: #8d8271;
+            --sw: #7a7468;
+            --mint: #8a8577;
+            --pink: #6f6a5e;
+            --ink: #2f3237;
+            --fd: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+            --fb: "Figtree", "Segoe UI", system-ui, sans-serif;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            color-scheme: light
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #24262a;
+                --fg: #e9e7e1;
+                --mut: #a6a49d;
+                --card: #2d3035;
+                --ln: #d3d0c8;
+                color-scheme: dark
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #24262a;
+            --fg: #e9e7e1;
+            --mut: #a6a49d;
+            --card: #2d3035;
+            --ln: #d3d0c8;
+            color-scheme: dark
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--fg);
+            font: 17px/1.55 var(--fb)
+        }
+
+        .slide::before {
+            content: "";
+            position: absolute;
+            inset: -10%;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(closest-side at 82% 12%, rgba(255,255,255,.85), transparent),
+                radial-gradient(closest-side at 10% 92%, rgba(141,130,113,.08), transparent),
+                linear-gradient(155deg, rgba(255,255,255,.5), rgba(244,242,238,0) 50%);
+            filter: blur(2px);
+        }
+
+        .slide::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: .18;
+            background-image: radial-gradient(rgba(47,50,55,.05) 1px, transparent 1px);
+            background-size: 24px 24px;
+            mask-image: radial-gradient(circle at 50% 46%, rgba(0,0,0,.9), transparent 82%);
+        }
+
+        .slide .in {
+            position: relative;
+            z-index: 1
+        }
+
+        .slide:nth-child(4n+1)::before {
+            background:
+                radial-gradient(closest-side at 12% 12%, rgba(255,255,255,.88), transparent),
+                radial-gradient(closest-side at 88% 88%, rgba(141,130,113,.08), transparent);
+        }
+        .slide:nth-child(4n+2)::before {
+            background:
+                radial-gradient(closest-side at 88% 12%, rgba(255,255,255,.88), transparent),
+                radial-gradient(closest-side at 10% 90%, rgba(141,130,113,.08), transparent);
+        }
+        .slide:nth-child(4n+3)::before {
+            background:
+                radial-gradient(closest-side at 50% 8%, rgba(255,255,255,.85), transparent),
+                radial-gradient(closest-side at 50% 96%, rgba(141,130,113,.09), transparent);
+        }
+        .slide:nth-child(4n)::before {
+            background:
+                radial-gradient(closest-side at 80% 86%, rgba(255,255,255,.88), transparent),
+                radial-gradient(closest-side at 16% 14%, rgba(141,130,113,.08), transparent);
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0 0 auto;
+            height: env(safe-area-inset-top, 0px);
+            background: var(--bg);
+            z-index: 20
+        }
+
+        #deck {
+            position: relative;
+            height: 100%;
+            z-index: 1
+        }
+
+        .top {
+            position: absolute;
+            inset: 0 0 auto;
+            height: 6px;
+            background: color-mix(in srgb, var(--fg) 12%, transparent);
+            z-index: 10
+        }
+
+        .top i {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--hw), var(--pink), var(--sw));
+            transition: width .4s
+        }
+
+        .slide {
+            position: absolute;
+            inset: 6px 0 64px;
+            overflow: hidden;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(48px);
+            transition: opacity .35s, transform .35s, visibility 0s .35s
+        }
+
+        .slide.on {
+            opacity: 1;
+            visibility: visible;
+            transform: none;
+            transition-delay: 0s
+        }
+
+        .slide.prev {
+            transform: translateX(-48px)
+        }
+
+        .in {
+            max-width: 1080px;
+            margin: auto;
+            min-height: 100%;
+            padding: 28px max(20px, 4vw);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 16px
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: var(--fd);
+            margin: 0;
+            line-height: 1.05;
+            text-wrap: balance
+        }
+
+        h2 {
+            font-size: clamp(2rem, 5vw, 3.4rem);
+            font-weight: 800;
+            letter-spacing: -.02em
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            font-weight: 800
+        }
+
+        .kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font: 700 .95rem var(--fb);
+            color: var(--mut)
+        }
+
+        .kicker b {
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--c, var(--hw));
+            color: var(--ink);
+            font: 800 .9rem var(--fd)
+        }
+
+        .lead {
+            color: var(--mut);
+            max-width: 62ch;
+            margin: 0;
+            font-size: 1.1rem
+        }
+
+        .lead b {
+            color: var(--fg)
+        }
+
+        .btn {
+            border: 2.5px solid var(--ln);
+            border-radius: 12px;
+            background: var(--hw);
+            color: var(--ink);
+            font: 800 1rem var(--fd);
+            padding: 11px 22px;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 var(--ln);
+            transition: transform .12s, box-shadow .12s
+        }
+
+        .btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 var(--ln)
+        }
+
+        .btn:active {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0 var(--ln)
+        }
+
+        .btn.sw {
+            background: var(--sw);
+            color: #fff
+        }
+
+        .btn.pk {
+            background: var(--pink)
+        }
+
+        .btn.gh {
+            background: var(--card);
+            color: var(--fg)
+        }
+
+        .btn.big {
+            font-size: 1.25rem;
+            padding: 15px 32px
+        }
+
+        :is(.btn, .card, .opt, .step, .dt):focus-visible {
+            outline: 3px solid var(--sw);
+            outline-offset: 3px
+        }
+
+        .btn[disabled] {
+            opacity: .35;
+            cursor: not-allowed;
+            box-shadow: 4px 4px 0 var(--ln);
+            transform: none
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 8px
+        }
+
+        .box {
+            background: var(--card);
+            border: 2.5px solid var(--ln);
+            border-radius: 18px;
+            padding: 20px 22px;
+            box-shadow: 7px 7px 0 var(--c)
+        }
+
+        .box h3 {
+            margin-bottom: 8px
+        }
+
+        .box p {
+            margin: 0
+        }
+
+        .box ol {
+            margin: 0;
+            padding-left: 1.2rem;
+            display: grid;
+            gap: 8px
+        }
+
+        .hint {
+            font-size: .85rem;
+            color: var(--mut);
+            margin-top: 10px !important
+        }
+
+        .g2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 16px
+        }
+
+        .grid.s {
+            grid-template-columns: repeat(3, 1fr)
+        }
+
+        .card {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+            background: var(--card);
+            color: var(--fg);
+            font: inherit;
+            border: 2.5px solid var(--ln);
+            border-radius: 16px;
+            padding: 14px 16px;
+            cursor: pointer;
+            box-shadow: 5px 5px 0 var(--c);
+            transition: transform .15s, box-shadow .15s
+        }
+
+        .card .ic {
+            font-size: 2.4rem;
+            line-height: 1.1
+        }
+
+        .card b {
+            font: 800 1.1rem var(--fd);
+            margin-top: 4px
+        }
+
+        .card small {
+            color: var(--mut);
+            font-size: .9rem;
+            flex: 1
+        }
+
+        .card .more {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows .3s;
+            width: 100%
+        }
+
+        .card .more>div {
+            overflow: hidden;
+            font-size: .88rem;
+            font-weight: 700
+        }
+
+        .card.open {
+            transform: translate(3px, 3px);
+            box-shadow: 2px 2px 0 var(--c);
+            background: color-mix(in srgb, var(--c) 24%, var(--card))
+        }
+
+        .card.open .more {
+            grid-template-rows: 1fr
+        }
+
+        .card.open .more>div {
+            padding-top: 8px;
+            margin-top: 8px;
+            border-top: 2px dashed var(--ln)
+        }
+
+        .card .go {
+            font: 700 .78rem var(--fb);
+            font-style: normal;
+            color: var(--mut);
+            margin-top: 8px
+        }
+
+        .mdl {
+            position: absolute;
+            inset: 0;
+            z-index: 30;
+            display: grid;
+            place-items: center;
+            padding: 16px;
+            background: rgba(10, 12, 35, .62)
+        }
+
+        .mdl[hidden] {
+            display: none
+        }
+
+        .sheet {
+            position: relative;
+            width: min(560px, 100%);
+            max-height: 100%;
+            overflow-y: auto;
+            background: var(--card);
+            color: var(--fg);
+            border: 3px solid var(--ln);
+            border-radius: 22px;
+            box-shadow: 8px 8px 0 var(--c);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+            animation: pop .25s
+        }
+
+        @keyframes pop {
+            from {
+                transform: scale(.93) translateY(12px);
+                opacity: 0
+            }
+        }
+
+        .sheet {
+            width: min(300px, 100%);
+            padding: 22px 20px;
+            align-items: center;
+            text-align: center
+        }
+
+        .mic {
+            font-size: 3.2rem;
+            line-height: 1
+        }
+
+        .sheet h3 {
+            font-size: 1.5rem
+        }
+
+        .sheet p {
+            margin: 0;
+            font-weight: 600;
+            color: var(--mut)
+        }
+
+        .sec {
+            padding-top: 10px;
+            border-top: 2px dashed var(--ln);
+            width: 100%
+        }
+
+        .sec b {
+            display: block;
+            font: 800 .85rem var(--fb);
+            color: var(--mut);
+            margin-bottom: 2px
+        }
+
+        .x {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2.5px solid var(--ln);
+            background: var(--bg);
+            color: var(--fg);
+            font: 800 1rem var(--fb);
+            cursor: pointer
+        }
+
+        .x:focus-visible {
+            outline: 3px solid var(--sw);
+            outline-offset: 2px
+        }
+
+        .msn {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            gap: 10px;
+            margin-top: 6px
+        }
+
+        .tag {
+            font: 800 .72rem var(--fb);
+            padding: 1px 9px;
+            border-radius: 99px;
+            background: var(--c);
+            color: var(--ink);
+            margin-bottom: 6px
+        }
+
+        /* cover */
+        .cover {
+            background: linear-gradient(104deg, var(--hw) 0 50%, var(--sw) 50%);
+            color: var(--ink)
+        }
+
+        .cover .in {
+            align-items: center;
+            text-align: center;
+            position: relative
+        }
+
+        .fl {
+            position: absolute;
+            font-size: clamp(2.2rem, 6vw, 4.4rem);
+            animation: fl 4s ease-in-out infinite;
+            pointer-events: none
+        }
+
+        .fl:nth-child(even) {
+            animation-delay: -2s
+        }
+
+        @keyframes fl {
+            50% {
+                transform: translateY(-14px) rotate(6deg)
+            }
+        }
+
+        .title {
+            position: relative;
+            background: var(--card);
+            color: var(--fg);
+            border: 3px solid var(--ln);
+            border-radius: 24px;
+            box-shadow: 10px 10px 0 var(--ink);
+            padding: clamp(22px, 4vw, 44px);
+            max-width: 760px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px
+        }
+
+        .title h1 {
+            font-size: clamp(2rem, 5.6vw, 3.8rem);
+            font-weight: 800;
+            letter-spacing: -.03em
+        }
+
+        .title .sub {
+            margin: 0;
+            color: var(--mut);
+            font-style: italic
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center
+        }
+
+        .chip {
+            border: 2px solid var(--ln);
+            border-radius: 99px;
+            padding: 3px 12px;
+            font-size: .85rem;
+            font-weight: 700
+        }
+
+        .chip.n {
+            background: var(--hw);
+            color: var(--ink)
+        }
+
+        /* beda */
+        .pair {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 10px;
+            align-items: center
+        }
+
+        .pill {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--card);
+            border: 2.5px solid var(--ln);
+            border-radius: 14px;
+            padding: 8px 14px;
+            box-shadow: 4px 4px 0 var(--c)
+        }
+
+        .pill span {
+            font-size: 1.9rem
+        }
+
+        .pill b {
+            font-family: var(--fd);
+            display: block;
+            line-height: 1.1
+        }
+
+        .pill small {
+            color: var(--mut)
+        }
+
+        .plus {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--ink);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font: 800 1.1rem var(--fd)
+        }
+
+        .flow {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px
+        }
+
+        .step {
+            background: var(--card);
+            color: var(--fg);
+            font: inherit;
+            border: 2.5px solid var(--ln);
+            border-radius: 14px;
+            padding: 10px;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 4px 4px 0 var(--ln);
+            transition: .2s
+        }
+
+        .step .ic {
+            font-size: 2rem;
+            display: block
+        }
+
+        .step b {
+            font-family: var(--fd)
+        }
+
+        .step.on {
+            background: var(--mint);
+            color: var(--ink);
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0 var(--ln)
+        }
+
+        .expl {
+            min-height: 3em;
+            margin: 0;
+            color: var(--mut);
+            font-weight: 600
+        }
+
+        /* game & quiz */
+        .stage {
+            width: 100%;
+            max-width: 660px;
+            margin: 0 auto;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 12px
+        }
+
+        .obj {
+            font-size: 4.2rem;
+            line-height: 1
+        }
+
+        .name {
+            font: 800 2rem var(--fd)
+        }
+
+        .pl {
+            margin: 0;
+            font-weight: 700;
+            color: var(--mut);
+            font-size: .9rem
+        }
+
+        .opts {
+            display: grid;
+            gap: 12px
+        }
+
+        .two {
+            grid-template-columns: 1fr 1fr
+        }
+
+        .opt {
+            background: var(--card);
+            color: var(--fg);
+            border: 2.5px solid var(--ln);
+            border-radius: 12px;
+            font: 700 1rem var(--fb);
+            padding: 13px 16px;
+            text-align: left;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 var(--ln);
+            transition: .15s
+        }
+
+        .two .opt {
+            text-align: center;
+            font-size: 1.1rem
+        }
+
+        .opt:hover:not([disabled]) {
+            background: var(--hw);
+            color: var(--ink);
+            transform: translate(-2px, -2px)
+        }
+
+        .opt.ok {
+            background: #8ff0c4;
+            color: var(--ink)
+        }
+
+        .opt.bad {
+            background: #ffb3c7;
+            color: var(--ink)
+        }
+
+        .opt[disabled] {
+            cursor: default;
+            box-shadow: 1px 1px 0 var(--ln);
+            transform: translate(3px, 3px)
+        }
+
+        .fb {
+            display: none;
+            text-align: left;
+            padding: 12px 16px;
+            border: 2.5px solid var(--ln);
+            border-radius: 12px;
+            background: color-mix(in srgb, var(--sw) 16%, var(--card))
+        }
+
+        .fb.show {
+            display: block
+        }
+
+        .bar {
+            height: 12px;
+            border: 2.5px solid var(--ln);
+            border-radius: 99px;
+            overflow: hidden;
+            background: var(--card)
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            background: var(--pink);
+            transition: width .4s
+        }
+
+        .score {
+            align-self: center;
+            font: 800 clamp(2.4rem, 8vw, 4rem) var(--fd);
+            background: var(--hw);
+            color: var(--ink);
+            border: 3px solid var(--ln);
+            box-shadow: 5px 5px 0 var(--ln);
+            padding: 0 24px;
+            border-radius: 16px;
+            transform: rotate(-2deg)
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 80px;
+            background: var(--bg);
+            color: var(--fg);
+            border: 2.5px solid var(--ln);
+            border-radius: 12px;
+            padding: 12px;
+            font: inherit;
+            margin-top: 10px
+        }
+
+        .done {
+            text-align: center;
+            font-weight: 800;
+            color: #0a8a55;
+            min-height: 1.5em;
+            margin: 0
+        }
+
+        /* nav */
+        .nav {
+            position: absolute;
+            inset: auto 0 0;
+            height: calc(64px + env(safe-area-inset-bottom, 0px));
+            padding: 0 max(14px, 3vw) env(safe-area-inset-bottom, 0px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--card);
+            border-top: 2.5px solid var(--ln);
+            z-index: 10
+        }
+
+        .dts {
+            display: flex;
+            gap: 6px;
+            align-items: center
+        }
+
+        .dt {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid var(--ln);
+            background: var(--card);
+            padding: 0;
+            cursor: pointer;
+            transition: .2s
+        }
+
+        .dt.seen {
+            background: var(--mint)
+        }
+
+        .dt.on {
+            background: var(--pink);
+            width: 30px;
+            border-radius: 99px
+        }
+
+        .cnt {
+            font-weight: 700;
+            font-size: .9rem;
+            color: var(--mut);
+            min-width: 9ch;
+            text-align: center
+        }
+
+        @media(max-width:760px) {
+
+            .g2,
+            .pair,
+            .two {
+                grid-template-columns: 1fr
+            }
+
+            .grid.s {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .flow {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .plus {
+                justify-self: center
+            }
+
+            .dts {
+                display: none
+            }
+
+            .cover {
+                background: linear-gradient(180deg, var(--hw) 0 50%, var(--sw) 50%)
+            }
+
+            .in {
+                justify-content: flex-start
+            }
+
+            .cover .in {
+                justify-content: center
+            }
+        }
+
+        @media(max-width:420px) {
+            .grid.s {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation: none !important;
+                transition: none !important
+            }
+        }
+    
+        .thanks{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(6px)}
+        .thanks.on{display:flex}
+        .thanks-card{background:var(--card);border:2px solid var(--ln);border-radius:24px;padding:40px 48px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.25);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+        @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+        .thanks-emoji{font-size:60px;animation:bounce 1.4s ease-in-out infinite}
+        @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+        .thanks-card h2{font-family:var(--fd);margin:12px 0 18px}
+    
+        .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+        .cats .box ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
+        .cats .box li{margin:2px 0}
+        @media(max-width:1100px){.cats{grid-template-columns:repeat(2,1fr)}}
+        .arrowflow{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:18px;flex-wrap:wrap}
+        .arrowflow .arrow{font-size:32px;color:var(--mut)}
+        .slide-bg{position:absolute;inset:0;z-index:0;pointer-events:none;
+            background-image:
+              linear-gradient(color-mix(in srgb,var(--bg) 72%,transparent),color-mix(in srgb,var(--bg) 84%,transparent)),
+              url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/32a7c981-2f4e-50a6-b51d-57cb308bb0f9/e0768043-f16d-5667-a3cd-c51a212d68ac.jpg');
+            background-size:cover,cover;background-position:center,center;
+            opacity:.9;animation:bgShift 30s ease-in-out infinite alternate}
+        @keyframes bgShift{from{transform:scale(1.02)}to{transform:scale(1.07) translate(-1.5%,-1%)}}
+        .slide>*:not(.slide-bg){position:relative;z-index:2}
+        #bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+        #bg .grid{position:absolute;inset:-10%;background-image:linear-gradient(color-mix(in srgb,var(--fg) 4%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--fg) 4%,transparent) 1px,transparent 1px);background-size:72px 72px;mask-image:radial-gradient(circle at 50% 45%,#000 22%,transparent 72%);animation:gridMove 40s linear infinite}
+        @keyframes gridMove{to{background-position:72px 72px,72px 72px}}
+        #rotate-overlay{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg);color:var(--fg);text-align:center;padding:24px}
+        #rotate-overlay .phone{width:54px;height:88px;border:3px solid var(--fg);border-radius:12px;position:relative;animation:rot 1.8s ease-in-out infinite}
+        #rotate-overlay .phone::after{content:"";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:16px;height:3px;border-radius:3px;background:var(--fg)}
+        @keyframes rot{0%,45%{transform:rotate(0)}55%,100%{transform:rotate(90deg)}}
+        #rotate-overlay h2{font-family:var(--fd);font-size:22px;margin:0}
+        #rotate-overlay p{margin:0;color:var(--mut);max-width:320px}
+        @media (orientation:portrait){#rotate-overlay{display:flex}#deck{visibility:hidden}}
+    
+/* === Animasi slide sinematik + poin satu per satu === */
+@keyframes heroReveal{
+  0%{opacity:0;transform:translate3d(-56px,18px,0) scale(.94);filter:blur(10px)}
+  60%{opacity:1;filter:blur(0)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+@keyframes cardRise{
+  0%{opacity:0;transform:translate3d(0,58px,0) rotateX(10deg) scale(.96);filter:blur(6px)}
+  55%{opacity:1;filter:blur(0)}
+  100%{opacity:1;transform:translate3d(0,0,0) rotateX(0) scale(1);filter:blur(0)}
+}
+@keyframes pointPop{
+  0%{opacity:0;transform:translate3d(-26px,16px,0) scale(.94);filter:blur(5px)}
+  65%{opacity:1;filter:blur(0)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+@keyframes softGlow{
+  0%{opacity:0;transform:scale(.8)}
+  45%{opacity:.55}
+  100%{opacity:0;transform:scale(1.35)}
+}
+.slide{perspective:1400px}
+.slide.on .in>*{
+  opacity:0;
+  animation:cardRise 1.15s cubic-bezier(.16,.84,.24,1) both;
+  transform-origin:50% 100%;
+  will-change:opacity,transform,filter;
+}
+.slide.on .in>h1,.slide.on .in>h2,.slide.on .in>h3{
+  animation:heroReveal 1.35s cubic-bezier(.18,.86,.22,1) both;
+}
+.slide.on .in>:nth-child(1){animation-delay:.10s}
+.slide.on .in>:nth-child(2){animation-delay:.34s}
+.slide.on .in>:nth-child(3){animation-delay:.56s}
+.slide.on .in>:nth-child(4){animation-delay:.76s}
+.slide.on .in>:nth-child(5){animation-delay:.94s}
+.slide.on .in>:nth-child(6){animation-delay:1.10s}
+.slide.on .in>:nth-child(7){animation-delay:1.24s}
+.slide.on .in>:nth-child(8){animation-delay:1.36s}
+.slide.on .in>:nth-child(n+9){animation-delay:1.46s}
+
+/* Poin, list, dan item di dalam kartu muncul satu per satu */
+.slide.on li,
+.slide.on .point,
+.slide.on .points>*, 
+.slide.on .list>*, 
+.slide.on .items>*{
+  opacity:0;
+  animation:pointPop .78s cubic-bezier(.18,.86,.22,1) both;
+  will-change:opacity,transform,filter;
+}
+.slide.on li:nth-child(1),
+.slide.on .point:nth-child(1),
+.slide.on .points>:nth-child(1),
+.slide.on .list>:nth-child(1),
+.slide.on .items>:nth-child(1){animation-delay:.85s}
+.slide.on li:nth-child(2),
+.slide.on .point:nth-child(2),
+.slide.on .points>:nth-child(2),
+.slide.on .list>:nth-child(2),
+.slide.on .items>:nth-child(2){animation-delay:1.05s}
+.slide.on li:nth-child(3),
+.slide.on .point:nth-child(3),
+.slide.on .points>:nth-child(3),
+.slide.on .list>:nth-child(3),
+.slide.on .items>:nth-child(3){animation-delay:1.25s}
+.slide.on li:nth-child(4),
+.slide.on .point:nth-child(4),
+.slide.on .points>:nth-child(4),
+.slide.on .list>:nth-child(4),
+.slide.on .items>:nth-child(4){animation-delay:1.45s}
+.slide.on li:nth-child(5),
+.slide.on .point:nth-child(5),
+.slide.on .points>:nth-child(5),
+.slide.on .list>:nth-child(5),
+.slide.on .items>:nth-child(5){animation-delay:1.65s}
+.slide.on li:nth-child(6),
+.slide.on .point:nth-child(6),
+.slide.on .points>:nth-child(6),
+.slide.on .list>:nth-child(6),
+.slide.on .items>:nth-child(6){animation-delay:1.85s}
+.slide.on li:nth-child(7),
+.slide.on .point:nth-child(7),
+.slide.on .points>:nth-child(7),
+.slide.on .list>:nth-child(7),
+.slide.on .items>:nth-child(7){animation-delay:2.05s}
+.slide.on li:nth-child(8),
+.slide.on .point:nth-child(8),
+.slide.on .points>:nth-child(8),
+.slide.on .list>:nth-child(8),
+.slide.on .items>:nth-child(8){animation-delay:2.25s}
+.slide.on li:nth-child(n+9),
+.slide.on .point:nth-child(n+9),
+.slide.on .points>:nth-child(n+9),
+.slide.on .list>:nth-child(n+9),
+.slide.on .items>:nth-child(n+9){animation-delay:2.45s}
+
+.slide.on::after{
+  content:"";position:absolute;left:50%;top:50%;
+  width:52vmin;height:52vmin;margin:-26vmin 0 0 -26vmin;
+  border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 65%);
+  animation:softGlow 1.5s ease-out both;
+}
+@media (prefers-reduced-motion:reduce){
+  .slide.on .in>*,.slide.on li,.slide.on .point,.slide.on .points>*,.slide.on .list>*,.slide.on .items>*,.slide.on::after{
+    animation:none!important;opacity:1!important;transform:none!important;filter:none!important
+  }
+}
+
+
+/* === Tampilan HP portrait: slide dapat di-scroll, navigasi tetap terlihat === */
+@media (orientation: portrait) and (max-width: 760px) {
+    #rotate-overlay { display: none !important; }
+    #deck { visibility: visible !important; height: 100dvh; }
+    .slide {
+        inset: 6px 0 calc(64px + env(safe-area-inset-bottom, 0px));
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+    }
+    .slide .in {
+        min-height: 100%;
+        height: auto;
+        justify-content: flex-start;
+        padding: 24px 18px 30px;
+    }
+    .slide.cover .in { justify-content: center; }
+    .nav {
+        position: absolute;
+        inset: auto 0 0;
+        min-height: calc(64px + env(safe-area-inset-bottom, 0px));
+        padding: 8px 12px env(safe-area-inset-bottom, 0px);
+        gap: 8px;
+    }
+    .nav .btn {
+        min-height: 44px;
+        padding: 8px 12px;
+        font-size: .9rem;
+        white-space: nowrap;
+    }
+    .cnt { min-width: 5ch; font-size: .8rem; }
+}
+
+
+/* === Revisi E-LKPD === */
+.slide{overflow-x:hidden;overflow-y:auto}
+.badge{display:inline-block;font:800 .74rem var(--fb);padding:2px 10px;border-radius:99px;border:2px solid var(--ln);vertical-align:middle;margin-left:6px;line-height:1.4}
+.badge.c3{background:var(--hw);color:var(--ink)}
+.badge.c4{background:var(--sw);color:#fff}
+.box li .badge{margin:0 6px 0 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:760px){.g3{grid-template-columns:1fr}}
+.box ul{margin:0;padding-left:1.2rem;display:grid;gap:6px}
+.box ul.mini{font-size:.92rem;color:var(--mut);gap:3px}
+.arrowflow.four{gap:8px;margin-top:4px}
+.arrowflow.four .pill{padding:8px 10px;gap:8px}
+.arrowflow.four .pill span{font-size:1.5rem}
+.arrowflow.four .pill small{font-size:.78rem}
+.arrowflow.four .arrow{font-size:22px}
+.rows{display:grid;gap:8px}
+.rw{display:grid;grid-template-columns:1fr minmax(140px,.85fr);gap:4px 10px;align-items:center}
+.rw label{font-weight:700;font-size:.92rem}
+.rw .why{grid-column:1/-1;font-size:.82rem;color:var(--mut);display:none}
+.rw.show-why .why{display:block}
+select.sel{font:700 .92rem var(--fb);padding:8px 10px;border:2.5px solid var(--ln);border-radius:10px;background:var(--card);color:var(--fg);width:100%}
+select.sel.ok{background:#8ff0c4;color:var(--ink)}
+select.sel.bad{background:#ffb3c7;color:var(--ink)}
+select.sel:disabled{opacity:1;background:color-mix(in srgb,var(--hw) 30%,var(--card))}
+textarea.ta{min-height:54px;margin-top:6px;font-size:.92rem;resize:vertical}
+.opt.chosen{background:var(--hw);color:var(--ink)}
+.pickrow{display:flex;flex-wrap:wrap;gap:10px}
+.pickrow .opt,.hpb .opt{padding:8px 14px;font-size:.95rem;text-align:center}
+.hpb{display:flex;gap:8px;margin:8px 0 2px}
+.hpb .opt{flex:1}
+.box .fb{margin-top:8px;font-size:.88rem;padding:8px 12px}
+.slide .fb{font-size:.95rem}
+.slide.on .in>.fb{animation:none;opacity:1;transform:none;filter:none}
+.tight{gap:8px!important;padding-top:14px!important;padding-bottom:14px!important}
+.tight h2{font-size:clamp(1.5rem,3.4vw,2.1rem)}
+.tight .lead{font-size:.95rem;max-width:none}
+.tight .box{padding:10px 14px;box-shadow:5px 5px 0 var(--c)}
+.tight .box h3{font-size:1.05rem;margin-bottom:4px}
+.tight textarea.ta{min-height:40px;height:40px;margin-top:4px}
+.tight .btn{padding:8px 16px;font-size:.92rem}
+.tight .rows{gap:6px}
+.tight select.sel{padding:5px 8px}
+.tight .row{margin-top:0!important}
+.tight .fb{padding:6px 12px;font-size:.88rem}
+.tight .hpb{margin:4px 0 0}
+.tight .hpb .opt,.tight .pickrow .opt{padding:5px 12px}
+</style>
+</head>
+
+<body>
+<div id="bg" aria-hidden="true"><div class="grid"></div></div>
+<div id="rotate-overlay"><div class="phone"></div><h2>Putar perangkat ke landscape</h2><p>Website ini dirancang khusus untuk tampilan landscape dan tidak dapat di-scroll.</p></div>
+    <div id="deck">
+        <div class="top"><i id="pb"></i></div>
+
+        <section class="slide cover">
+<div class="slide-bg" aria-hidden="true"></div>
+            <div class="in">
+                <span class="fl" style="left:5%;top:12%">⌨️</span><span class="fl"
+                    style="left:12%;bottom:12%">🖱️</span><span class="fl" style="left:30%;top:6%">🔊</span>
+                <span class="fl" style="right:6%;top:14%">💬</span><span class="fl"
+                    style="right:14%;bottom:10%">🌐</span><span class="fl" style="right:32%;bottom:5%">🪟</span>
+                <div class="title">
+                    <div class="chips"><span class="chip">🎓 Kelas X SMA · Fase E</span><span class="chip">🎯 C3 Menerapkan · C4 Menganalisis</span><span
+                            class="chip">📘 Informatika</span></div>
+                    <h1>Mengenal Hardware dan Software</h1>
+                    <p class="sub">E-LKPD interaktif: belajar bareng lewat contoh HP, WhatsApp, YouTube, dan Word.</p>
+                    <button class="btn big pk" onclick="go(1)">🚀 Mulai Belajar</button>
+                </div>
+            </div>
+        </section>
+
+<section class="slide">
+<div class="slide-bg" aria-hidden="true"></div>
+<div class="in"><span class="kicker" style="--c:var(--hw)"><b>2</b>Tujuan Pembelajaran</span>
+<h2>Apa yang akan kamu capai hari ini?</h2>
+<div class="g2">
+<div class="box" style="--c:var(--hw)"><h3>🎯 Capaian Pembelajaran (CP)</h3>
+<ul><li>Siswa memahami komponen sistem komputer dan perangkat lunak yang dipakai sehari-hari.</li></ul></div>
+<div class="box" style="--c:var(--mint)"><h3>✅ Tujuan Pembelajaran (TP)</h3>
+<ul>
+<li><span class="badge c3">C3</span> Menerapkan pengelompokan hardware dan software pada aktivitas sehari-hari (belajar, chat, nonton, game).</li>
+<li><span class="badge c4">C4</span> Menganalisis peran hardware dan software di HP/komputer dan akibatnya jika salah satunya bermasalah.</li>
+<li><span class="badge c4">C4</span> Menganalisis hubungan hardware dan software, lalu menyimpulkan syarat agar aktivitas digital bisa berjalan.</li>
+</ul></div>
+</div></div>
+</section>
+
+<section class="slide">
+<div class="slide-bg" aria-hidden="true"></div>
+            <div class="in"><span class="kicker" style="--c:var(--hw)"><b>3</b>Hardware</span>
+                <h2>🖱️ Mengenal Hardware</h2>
+                <p class="lead"><b>Hardware</b> (perangkat keras) adalah bagian perangkat yang berbentuk fisik: bisa dilihat dan disentuh.</p>
+                <div class="grid" id="hw" style="display:none"></div>
+                <div class="cats">
+                    <div class="box" style="--c:var(--hw)"><h3>⌨️ Hardware Input</h3><p>Untuk memasukkan data atau perintah ke komputer.</p><ul><li>Keyboard</li><li>Mouse</li><li>Mikrofon</li><li>Kamera</li><li>Scanner</li></ul></div>
+                    <div class="box" style="--c:var(--sw)"><h3>🧠 Hardware Proses</h3><p>Untuk mengolah data dan menjalankan perintah.</p><ul><li>Prosesor (CPU)</li><li>RAM</li><li>Motherboard</li><li>GPU/VGA</li></ul></div>
+                    <div class="box" style="--c:var(--pink)"><h3>🖥️ Hardware Output</h3><p>Untuk menampilkan hasil pengolahan data.</p><ul><li>Monitor</li><li>Speaker</li><li>Printer</li><li>Proyektor</li><li>Headset</li></ul></div>
+                    <div class="box" style="--c:var(--mint)"><h3>💾 Hardware Penyimpanan</h3><p>Untuk menyimpan data dan file.</p><ul><li>Harddisk (HDD)</li><li>SSD</li><li>Flashdisk</li><li>Memory card</li><li>CD/DVD</li></ul></div>
+                </div>
+            </div>
+        </section>
+
+<section class="slide">
+<div class="slide-bg" aria-hidden="true"></div>
+            <div class="in"><span class="kicker" style="--c:var(--sw)"><b>4</b>Software</span>
+                <h2>🧩 Mengenal Software</h2>
+                <p class="lead"><b>Software</b> (perangkat lunak) adalah program atau instruksi yang membuat hardware
+                    bisa bekerja. Tidak bisa disentuh, tetapi bisa dijalankan.</p>
+                <div class="grid" id="sw" style="display:none"></div>
+                <div class="cats">
+                    <div class="box" style="--c:var(--sw)"><h3>⚙️ Sistem Operasi</h3><p>Mengatur hardware dan menjalankan aplikasi.</p><ul><li>Windows</li><li>Android</li><li>iOS</li><li>Linux</li><li>macOS</li></ul></div>
+                    <div class="box" style="--c:var(--pink)"><h3>📲 Aplikasi Sehari-hari</h3><p>Software untuk kebutuhan tertentu.</p><ul><li>WhatsApp</li><li>YouTube</li><li>Chrome</li><li>Canva</li><li>Game</li></ul></div>
+                    <div class="box" style="--c:var(--hw)"><h3>📝 Aplikasi Produktivitas</h3><p>Membantu belajar dan pekerjaan.</p><ul><li>Microsoft Word</li><li>Excel</li><li>PowerPoint</li><li>Google Docs</li></ul></div>
+                    <div class="box" style="--c:var(--mint)"><h3>🛡️ Software Utilitas</h3><p>Menjaga dan merawat perangkat.</p><ul><li>Antivirus</li><li>File manager</li><li>Kalkulator</li><li>Driver</li></ul></div>
+                </div>
+            </div>
+        </section>
+
+<section class="slide">
+<div class="slide-bg" aria-hidden="true"></div>
+<div class="in"><span class="kicker" style="--c:var(--mint)"><b>5</b>Hubungan Hardware &amp; Software</span>
+<h2>🤝 Hardware dan Software Saling Bekerja</h2>
+<p class="lead">Contoh alur saat <b>mengetik laporan</b>: hardware dan software bekerja bergantian.</p>
+<div class="arrowflow four">
+<div class="pill" style="--c:var(--hw)"><span>⌨️</span><div><b>1. Input</b><small>Keyboard: kamu mengetik</small></div></div><div class="arrow">➜</div>
+<div class="pill" style="--c:var(--sw)"><span>📝</span><div><b>2. Proses</b><small>Word + CPU/RAM mengolah</small></div></div><div class="arrow">➜</div>
+<div class="pill" style="--c:var(--pink)"><span>🖥️</span><div><b>3. Output</b><small>Monitor: hasil tampil</small></div></div><div class="arrow">➜</div>
+<div class="pill" style="--c:var(--mint)"><span>💾</span><div><b>4. Simpan</b><small>SSD/flashdisk: tersimpan</small></div></div>
+</div>
+<div class="g2">
+<div class="box" style="--c:var(--mint)"><h3>💡 Cara mudah mengingat</h3>
+<p><b>Hardware = badan</b> komputer. <b>Software = perintah</b> yang membuat badan itu bekerja.</p></div>
+<div class="box" style="--c:var(--pink)"><h3>⚠️ Hindari Kesalahpahaman</h3>
+<ul class="mini"><li>CPU adalah “otak komputer”, bukan casing.</li><li>RAM = memori sementara (hilang saat mati). SSD = penyimpanan permanen.</li><li>Speaker dan kamera HP = hardware.</li><li>WhatsApp, Chrome, Word = software.</li></ul></div>
+</div>
+<div class="flow" id="flow" style="display:none"></div>
+<p class="expl" id="fx" style="display:none"></p></div>
+</section>
+
+<section class="slide">
+<div class="slide-bg" aria-hidden="true"></div>
+<div class="in tight"><span class="kicker" style="--c:var(--hw)"><b>6</b>Kegiatan 1 <span class="badge c3">C3 · Menerapkan</span></span>
+<h2>Memilih Benda yang Tepat</h2>
+<p class="lead">Pilihan benda (dipakai sekali): Keyboard · Speaker · Kamera HP · Google Chrome · Flashdisk · Microsoft Word</p>
+<div class="g2">
+<div class="box" style="--c:var(--hw)"><h3>1️⃣ Pilih benda untuk tiap kebutuhan</h3><div class="rows" id="k1a"></div></div>
+<div class="box" style="--c:var(--sw)"><h3>2️⃣ Menonton YouTube di HP</h3><p class="hint" style="margin:0 0 8px!important">Benda apa yang dipakai untuk melihat, mendengar, dan membuka videonya?</p><div class="rows" id="k1b"></div></div>
+</div>
+<div class="row" style="margin-top:0"><button class="btn" onclick="k1Check()">✔ Periksa Jawaban</button><button class="btn gh" onclick="k1Init()">↺ Ulangi</button></div>
+<div class="fb" id="k1f"></div></div>
+</section>
+
+<section class="slide">
+<div class="slide-bg" aria-hidden="true"></div>
+<div class="in tight"><span class="kicker" style="--c:var(--sw)"><b>7</b>Kegiatan 2 <span class="badge c4">C4 · Menganalisis</span></span>
+<h2>Sebab dan Akibat</h2>
+<p class="lead"><b>Situasi:</b> kamu mengetik laporan di komputer, lalu ada bagian yang rusak. Jika bagian ini rusak, apa akibatnya? <span class="hint">Contoh akibat: tidak bisa mengetik, tidak ada suara, hasil ketikan tidak terlihat.</span></p>
+<div class="g3">
+<div class="box" style="--c:var(--hw)"><h3>⌨️ Keyboard rusak</h3><textarea class="ta" placeholder="Akibatnya…"></textarea></div>
+<div class="box" style="--c:var(--sw)"><h3>🔊 Speaker rusak</h3><textarea class="ta" placeholder="Akibatnya…"></textarea></div>
+<div class="box" style="--c:var(--pink)"><h3>🖥️ Monitor rusak</h3><textarea class="ta" placeholder="Akibatnya…"></textarea></div>
+</div>
+<div class="box" style="--c:var(--mint)"><h3>🤔 Bandingkan ketiganya</h3>
+<p>Saat mengetik laporan, rusaknya bagian mana yang paling mengganggu? Jelaskan alasannya.</p>
+<div class="pickrow" id="k2pick" style="margin-top:8px"><button class="opt" onclick="pick2(this)">⌨️ Keyboard</button><button class="opt" onclick="pick2(this)">🔊 Speaker</button><button class="opt" onclick="pick2(this)">🖥️ Monitor</button></div>
+<textarea class="ta" placeholder="Alasanku…"></textarea></div>
+<div class="row" style="margin-top:0"><button class="btn sw" onclick="tog('k2key')">💡 Lihat Pembahasan</button></div>
+<div class="fb" id="k2key"><b>Pembahasan:</b> Keyboard rusak → tidak ada huruf yang masuk, jadi tidak bisa mengetik. Speaker rusak → tidak ada suara, tetapi laporan tetap bisa diketik. Monitor rusak → hasil ketikan tidak terlihat. Yang paling mengganggu adalah keyboard (tanpa <i>input</i>) atau monitor (tanpa <i>output</i>), sesuai alasanmu. Speaker paling tidak mengganggu.</div></div>
+</section>
+
+<section class="slide">
+<div class="slide-bg" aria-hidden="true"></div>
+<div class="in tight"><span class="kicker" style="--c:var(--sw)"><b>8</b>Kegiatan 3 <span class="badge c4">C4 · Menganalisis</span></span>
+<h2>Bandingkan Tiga HP</h2>
+<p class="lead">Dina ingin mengirim pesan lewat WhatsApp. Bisakah Dina mengirim pesan dengan tiap HP? Pilih Bisa atau Tidak.</p>
+<div class="g3"><div class="box hp" style="--c:var(--hw)"><h3>📱 HP A</h3><p>🖥️ Layar <b>MATI</b><br>💬 WhatsApp <b>ADA</b></p>
+<div class="hpb"><button class="opt" onclick="hpPick(0,0,this)">✅ Bisa</button><button class="opt" onclick="hpPick(0,1,this)">❌ Tidak</button></div>
+<div class="fb"></div></div><div class="box hp" style="--c:var(--sw)"><h3>📱 HP B</h3><p>🖥️ Layar <b>NORMAL</b><br>💬 WhatsApp <b>TIDAK ADA</b></p>
+<div class="hpb"><button class="opt" onclick="hpPick(1,0,this)">✅ Bisa</button><button class="opt" onclick="hpPick(1,1,this)">❌ Tidak</button></div>
+<div class="fb"></div></div><div class="box hp" style="--c:var(--pink)"><h3>📱 HP C</h3><p>🖥️ Layar <b>NORMAL</b><br>💬 WhatsApp <b>ADA</b></p>
+<div class="hpb"><button class="opt" onclick="hpPick(2,0,this)">✅ Bisa</button><button class="opt" onclick="hpPick(2,1,this)">❌ Tidak</button></div>
+<div class="fb"></div></div></div>
+<div class="box" style="--c:var(--mint)"><h3>📝 Kesimpulanmu</h3><p>Agar bisa kirim pesan, HP minimal butuh hardware dan software apa? Apa yang terjadi kalau salah satunya tidak ada?</p></div>
+<div class="row" style="margin-top:0"><button class="btn sw" onclick="tog('k3key')">💡 Lihat Pembahasan</button></div>
+<div class="fb" id="k3key"><b>Pembahasan:</b> HP butuh hardware yang berfungsi (misalnya layar) dan software (aplikasi WhatsApp) yang bekerja bersama. Jika salah satunya tidak ada, pesan tidak bisa dikirim: hardware tanpa software hanyalah benda diam, dan software tanpa hardware tidak punya tempat untuk berjalan.</div></div>
+</section>
+
+<section class="slide">
+<div class="slide-bg" aria-hidden="true"></div>
+            <div class="in"><span class="kicker" style="--c:var(--pink)"><b>9</b>Kuis akhir</span>
+                <h2 style="text-align:center">📝 Kuis Akhir</h2>
+                <div id="quiz" class="stage"></div>
+            </div>
+        </section>
+
+<section class="slide">
+<div class="slide-bg" aria-hidden="true"></div>
+<div class="in tight"><span class="kicker" style="--c:var(--mint)"><b>10</b>Kesimpulan &amp; Refleksi</span>
+<h2>🌟 Yang sudah kita pelajari</h2>
+<div class="g2">
+<div class="box" style="--c:var(--hw)"><h3>Hardware</h3><p>Perangkat fisik yang bisa disentuh: monitor, keyboard, prosesor, RAM.</p></div>
+<div class="box" style="--c:var(--sw)"><h3>Software</h3><p>Program yang mengatur dan memerintah hardware: Windows, Android, WhatsApp.</p></div>
+</div>
+<p class="lead"><b>Hardware tanpa software hanyalah benda diam. Software tanpa hardware tidak punya tempat untuk berjalan.</b></p>
+<div class="box" style="--c:var(--mint)"><h3>🤔 Refleksi <span class="badge c4">C4</span></h3>
+<p>Tulis tiga hardware dan tiga software yang kamu pakai hari ini. Lalu pilih satu hardware dan satu software yang bekerja bersama, dan analisis: apa akibatnya pada aktivitasmu jika salah satunya tidak ada?</p>
+<div class="g2" style="gap:12px"><textarea class="ta" placeholder="3 hardware yang kupakai hari ini…"></textarea><textarea class="ta" placeholder="3 software yang kupakai hari ini…"></textarea></div><textarea class="ta" placeholder="Analisisku: jika … tidak ada, maka …"></textarea></div>
+<div class="row" style="margin-top:0"><button class="btn gh" onclick="go(2)">↩ Kembali ke Materi</button><button class="btn" onclick="restart()">🔄 Ulangi Pembelajaran</button><button class="btn pk" onclick="showThanks()">✔ Selesai</button></div>
+<p class="done" id="done"></p>
+<p class="hint" style="text-align:center">Informatika · Kelas X SMA · Fase E</p></div>
+</section>
+
+        <nav class="nav" aria-label="Navigasi slide"><button class="btn gh sm" id="bp" onclick="go(cur-1)">←
+                Kembali</button>
+            <div class="dts" id="dts"></div><span class="cnt" id="cnt"></span><button class="btn sm" id="bn"
+                onclick="go(cur+1)">Lanjut →</button>
+        </nav>
+        <div class="mdl" id="mdl" hidden onclick="if(event.target===this)closeInfo()">
+            <div class="sheet" id="msheet" role="dialog" aria-modal="true" aria-labelledby="mt"><button class="x"
+                    id="mx" onclick="closeInfo()" aria-label="Tutup">✕</button>
+                <div class="mic" id="mi"></div><span class="tag" id="mg"></span>
+                <h3 id="mt"></h3>
+                <p id="mb"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const $ = id => document.getElementById(id), S = [...document.querySelectorAll(".slide")];
+        const HW = [["🖥️", "Monitor", "Menampilkan gambar dan teks dari komputer.", "Contoh: layar laptop saat mengerjakan tugas."], ["⌨️", "Keyboard", "Memasukkan huruf, angka, dan perintah.", "Contoh: mengetik pesan atau tugas."], ["🖱️", "Mouse", "Menggerakkan dan mengklik penunjuk di layar.", "Contoh: memilih file atau menekan tombol."], ["🧠", "Prosesor (CPU)", "Otak komputer: memproses data dan menjalankan instruksi.", "Catatan: CPU adalah chip pemroses, bukan casing komputer."], ["🧮", "RAM", "Memori sementara untuk data yang sedang dipakai.", "Data hilang saat perangkat mati bila belum disimpan."], ["🔊", "Speaker", "Mengeluarkan suara.", "Contoh: mendengar musik atau video."], ["📸", "Kamera HP", "Menangkap foto dan video.", "Contoh: memotret tugas atau video call."]];
+        const SW = [["🪟", "Windows", "Sistem operasi untuk komputer.", "Kategori: sistem operasi"], ["🤖", "Android", "Sistem operasi untuk HP dan tablet.", "Kategori: sistem operasi"], ["💬", "WhatsApp", "Berkirim pesan, telepon, dan video call.", "Kategori: aplikasi komunikasi"], ["🌐", "Google Chrome", "Membuka situs web (browser).", "Kategori: aplikasi peramban"], ["📄", "Microsoft Word", "Membuat dan mengedit dokumen.", "Kategori: aplikasi perkantoran"], ["🎲", "Roblox", "Bermain game bersama secara online.", "Kategori: aplikasi game"]];
+        function cards(el, d, c, t) { $(el).innerHTML = d.map((x, i) => `<button class="card" style="--c:var(${c})" onclick="info('${t}',${i},this)"><span class="tag">${t}</span><span class="ic">${x[0]}</span><b>${x[1]}</b></button>`).join("") }
+        cards("hw", HW, "--hw", "Hardware"); cards("sw", SW, "--sw", "Software");
+        const DET = {
+            "Monitor": ["Monitor adalah layar yang menampilkan hasil kerja komputer berupa gambar, teks, dan video.", "Layar laptop saat kamu mengerjakan tugas, atau TV yang disambungkan ke komputer.", "Gambar di monitor tersusun dari titik-titik kecil bernama piksel."],
+            "Keyboard": ["Keyboard adalah papan tombol untuk memasukkan huruf, angka, dan perintah ke komputer.", "Mengetik pesan atau laporan, dan menekan Ctrl + C untuk menyalin.", "Susunan huruf QWERTY sudah dipakai sejak zaman mesin tik."],
+            "Mouse": ["Mouse menggerakkan penunjuk (kursor) di layar dan memilih sesuatu lewat klik.", "Membuka folder, memilih file, atau menekan tombol di layar.", "Di laptop, fungsi mouse biasanya digantikan oleh touchpad."],
+            "Prosesor (CPU)": ["CPU adalah chip kecil yang menghitung dan menjalankan instruksi dari program, sehingga disebut otak komputer.", "Saat kamu membuka aplikasi, CPU mengerjakan instruksinya satu per satu dengan sangat cepat.", "Kecepatan CPU diukur dalam GHz, yaitu miliaran siklus kerja per detik."],
+            "RAM": ["RAM adalah memori sementara untuk menyimpan data yang sedang dipakai agar cepat diakses.", "Makin banyak aplikasi yang terbuka, makin banyak RAM yang terpakai.", "Beda dengan SSD atau flashdisk, data di RAM hilang saat perangkat mati."],
+            "Speaker": ["Speaker mengubah sinyal suara dari perangkat menjadi suara yang bisa kita dengar.", "Mendengar musik, video, atau suara teman saat video call.", "Headphone dan earphone juga termasuk perangkat output suara."],
+            "Kamera HP": ["Kamera HP menangkap cahaya dan mengubahnya menjadi foto atau video digital.", "Memotret tugas, merekam video, atau video call.", "Kamera adalah hardware, sedangkan aplikasi kamera yang mengaturnya adalah software."],
+            "Windows": ["Windows adalah sistem operasi, yaitu software utama yang mengatur hardware dan menjalankan aplikasi di komputer.", "Saat laptop dinyalakan, Windows tampil lebih dulu sebelum kamu membuka aplikasi lain.", "Windows dibuat oleh perusahaan Microsoft."],
+            "Android": ["Android adalah sistem operasi untuk HP dan tablet yang mengatur layar, kamera, sinyal, dan aplikasi.", "Membuka aplikasi dari layar utama HP.", "Android dipakai oleh banyak merek HP yang berbeda."],
+            "WhatsApp": ["WhatsApp adalah aplikasi komunikasi untuk berkirim pesan, telepon, dan video call lewat internet.", "Mengirim tugas ke teman atau menelepon keluarga.", "Agar bisa berjalan, WhatsApp butuh hardware (HP) dan koneksi internet."],
+            "Google Chrome": ["Google Chrome adalah browser, yaitu aplikasi untuk membuka dan menjelajahi situs web.", "Mencari bahan tugas di Google atau menonton video.", "Browser lain yang populer: Firefox, Safari, dan Microsoft Edge."],
+            "Microsoft Word": ["Microsoft Word adalah aplikasi pengolah kata untuk membuat dan mengedit dokumen.", "Menulis laporan, surat, atau makalah.", "File Word biasanya berakhiran .docx."],
+            "Roblox": ["Roblox adalah aplikasi game online untuk bermain bersama dan membuat dunia permainan.", "Bermain bersama teman lewat internet.", "Game juga termasuk software, karena berupa program yang dijalankan."]
+        };
+        let mt = null, mi = 0, mc = null;
+        function info(t, i, el) { mt = t; mi = i; mc = el; showInfo(); $("mdl").hidden = false; $("mx").focus() }
+        function showInfo() { const d = mt === "Hardware" ? HW : SW, x = d[mi]; $("msheet").style.setProperty("--c", mt === "Hardware" ? "var(--hw)" : "var(--sw)"); $("mi").textContent = x[0]; $("mg").textContent = mt; $("mt").textContent = x[1]; $("mb").textContent = SH[x[1]] }
+        const SH = { "Monitor": "Layar penampil gambar dan teks.", "Keyboard": "Papan tombol untuk mengetik.", "Mouse": "Penggerak kursor dan pemilih lewat klik.", "Prosesor (CPU)": "Otak komputer yang memproses data.", "RAM": "Memori sementara saat komputer bekerja.", "Speaker": "Pengeluar suara.", "Kamera HP": "Penangkap foto dan video.", "Windows": "Sistem operasi untuk komputer.", "Android": "Sistem operasi untuk HP.", "WhatsApp": "Aplikasi chat dan video call.", "Google Chrome": "Aplikasi untuk membuka situs web.", "Microsoft Word": "Aplikasi untuk membuat dokumen.", "Roblox": "Aplikasi game online." };
+        function closeInfo() { $("mdl").hidden = true; if (mc) mc.focus() }
+        const FL = [["⌨️", "Input", "Kamu menekan tombol keyboard. Hardware mengirim sinyal huruf ke komputer."], ["🧠", "Proses", "Prosesor, RAM, dan sistem operasi mengolah huruf tadi lewat program Word."], ["🖥️", "Output", "Monitor menampilkan huruf yang kamu ketik."], ["💾", "Simpan", "Dokumen disimpan ke penyimpanan (SSD/flashdisk) agar tidak hilang."]];
+        $("flow").innerHTML = FL.map((f, i) => `<button class="step" onclick="showStep(${i})"><span class="ic">${f[0]}</span><b>${i + 1}. ${f[1]}</b></button>`).join("");
+        function showStep(i) { document.querySelectorAll(".step").forEach((s, j) => s.classList.toggle("on", i === j)); $("fx").textContent = i < 0 ? "Ketuk langkah, atau putar animasinya." : FL[i][2] }
+        let ft; function playFlow() { clearInterval(ft); let i = 0; showStep(0); ft = setInterval(() => { if (++i >= FL.length) return clearInterval(ft); showStep(i) }, 1700) } showStep(-1);
+        // Kegiatan 1 (C3)
+        const K1 = [["Mengetik tugas (contoh)", "Keyboard", ""], ["Mendengarkan musik", "Speaker", "Speaker mengeluarkan suara (output), jadi cocok untuk mendengarkan musik."], ["Memotret tugas", "Kamera HP", "Kamera HP menangkap foto, jadi dipakai untuk memotret."], ["Membuka situs web", "Google Chrome", "Chrome adalah browser, yaitu aplikasi untuk membuka situs web."], ["Menyimpan file agar tidak hilang", "Flashdisk", "Flashdisk menyimpan file secara permanen (penyimpanan)."], ["Membuat laporan", "Microsoft Word", "Word adalah aplikasi (software) untuk membuat laporan."]];
+        const K1O = ["Keyboard", "Speaker", "Kamera HP", "Google Chrome", "Flashdisk", "Microsoft Word"];
+        const K1B = [["Untuk MELIHAT video", "Layar HP", "Layar HP menampilkan gambar video (output)."], ["Untuk MENDENGAR suara", "Speaker HP", "Speaker HP mengeluarkan suara dari video."], ["Untuk MEMBUKA video", "Aplikasi YouTube", "Aplikasi YouTube (software) yang membuka dan memutar video."]];
+        const K1BO = ["Layar HP", "Speaker HP", "Aplikasi YouTube"];
+        function selRow(l, ans, opts, why, ex) { return `<div class="rw"><label>${l}</label><select class="sel" data-a="${ans}" data-w="${why}" ${ex ? "disabled" : ""} onchange="k1Chg()"><option value="">— pilih —</option>${opts.map(o => `<option${ex && o === ans ? " selected" : ""}>${o}</option>`).join("")}</select><small class="why"></small></div>` }
+        function k1Init() { $("k1a").innerHTML = K1.map((r, i) => selRow(r[0], r[1], K1O, r[2], i === 0)).join(""); $("k1b").innerHTML = K1B.map(r => selRow(r[0], r[1], K1BO, r[2], false)).join(""); k1Chg() }
+        function k1Chg() {
+            const ss = [...document.querySelectorAll("#k1a select")], used = ss.map(s => s.value).filter(Boolean);
+            ss.forEach(s => [...s.options].forEach(o => { o.disabled = !!o.value && o.value !== s.value && used.includes(o.value) }));
+            document.querySelectorAll("#k1a select,#k1b select").forEach(s => { s.classList.remove("ok", "bad"); s.closest(".rw").classList.remove("show-why") }); $("k1f").className = "fb"
+        }
+        function k1Check() {
+            let ok = 0, n = 0, empty = 0;
+            document.querySelectorAll("#k1a select:not([disabled]),#k1b select").forEach(s => {
+                n++; if (!s.value) { empty++; return }
+                const rw = s.closest(".rw"), good = s.value === s.dataset.a; if (good) ok++; s.classList.add(good ? "ok" : "bad");
+                if (!good) { rw.querySelector(".why").textContent = "Jawaban yang tepat: " + s.dataset.a + ". " + s.dataset.w; rw.classList.add("show-why") }
+            });
+            const f = $("k1f"); f.className = "fb show";
+            f.innerHTML = empty ? `⚠️ Masih ada <b>${empty}</b> pilihan yang kosong. Lengkapi dulu ya.` : `${ok === n ? "🎉" : "💡"} <b>Skor: ${ok} / ${n}.</b> ${ok === n ? "Semua tepat! Kamu sudah bisa memilih benda sesuai fungsinya." : "Baca penjelasan di bawah pilihan yang merah, lalu coba lagi."}`
+        }
+        // Kegiatan 2 & 3 (C4)
+        function pick2(b) { document.querySelectorAll("#k2pick .opt").forEach(x => x.classList.toggle("chosen", x === b)) }
+        function tog(id) { $(id).classList.toggle("show") }
+        const HP = [[1, "Tidak bisa. Layar mati, jadi Dina tidak bisa melihat atau menyentuh, walaupun WhatsApp ada."], [1, "Tidak bisa. Layar normal, tetapi aplikasi WhatsApp tidak ada."], [0, "Bisa. Layar normal dan WhatsApp ada, jadi hardware dan software bekerja bersama."]];
+        function hpPick(i, j, b) {
+            const box = b.closest(".hp"), [ans, why] = HP[i];
+            box.querySelectorAll(".hpb .opt").forEach((x, k) => { x.disabled = true; if (k === ans) x.classList.add("ok") }); if (j !== ans) b.classList.add("bad");
+            const f = box.querySelector(".fb"); f.className = "fb show"; f.innerHTML = (j === ans ? "✅ <b>Tepat!</b> " : "❌ <b>Belum tepat.</b> ") + why
+        }
+        function k3Init() { document.querySelectorAll(".hp .hpb .opt").forEach(x => { x.disabled = false; x.classList.remove("ok", "bad") }); document.querySelectorAll(".hp .fb").forEach(f => f.className = "fb"); $("k3key").className = "fb"; $("k2key").className = "fb"; document.querySelectorAll("#k2pick .opt").forEach(x => x.classList.remove("chosen")) }
+        // Kuis
+        const Q = [["Dina memakai keyboard, speaker, WhatsApp, dan Chrome di laptop. Pengelompokan yang tepat?", ["Keyboard & WhatsApp = hardware; speaker & Chrome = software", "Keyboard & speaker = hardware; WhatsApp & Chrome = software", "Semuanya hardware karena dipakai di laptop", "Semuanya software karena dipakai Dina"], 1, "Keyboard dan speaker adalah perangkat fisik (hardware). WhatsApp dan Chrome adalah program (software)."],
+        ["Sinta mau menyimpan foto agar tidak hilang saat HP mati. Pilih yang paling tepat!", ["RAM, karena memorinya cepat", "Prosesor, karena mengolah data", "Memory card, karena menyimpan data permanen", "Monitor, karena menampilkan foto"], 2, "Memory card (atau SSD) menyimpan data permanen. RAM hanya memori sementara, datanya hilang saat HP mati."],
+        ["HP 1 layarnya retak total, HP 2 baterainya habis (sama-sama ada WhatsApp). Mana yang bisa kirim pesan setelah di-charge?", ["HP 1, karena WhatsApp-nya ada", "HP 2, karena hardware-nya normal lagi dan WhatsApp masih ada", "Keduanya, karena sama-sama punya WhatsApp", "Tidak ada, karena keduanya bermasalah"], 1, "HP 2 hanya kehabisan baterai, jadi setelah di-charge hardware dan software-nya bekerja lagi. HP 1 layarnya rusak total, sehingga tidak bisa dipakai."],
+        ["Laptop Rani menyala tapi sangat lemot saat membuka banyak aplikasi. Bagian mana yang paling mungkin jadi penyebab?", ["Speaker, karena mengeluarkan suara", "Monitor, karena menampilkan hasil", "Flashdisk, karena menyimpan file", "Prosesor/RAM, karena bagian proses kewalahan mengolah data"], 3, "Lemot saat banyak aplikasi menandakan bagian proses (prosesor/RAM) kewalahan mengolah data."],
+        ["Saat Rani menonton YouTube di HP, analisis hubungan yang tepat…", ["Hanya layar yang dibutuhkan", "Hanya aplikasi yang dibutuhkan", "Aplikasi mengatur tayangan, layar dan speaker menampilkannya", "Keduanya bekerja sendiri-sendiri"], 2, "Software memberi perintah, hardware menampilkan hasilnya. Keduanya saling melengkapi."]];
+        let qi, qs, qd;
+        function quizStart() { qi = 0; qs = 0; quizRender() }
+        function quizRender() {
+            const q = $("quiz");
+            if (qi >= Q.length) { q.innerHTML = `<div class="bar"><i style="width:100%"></i></div><div class="score">${qs} / ${Q.length}</div><p class="lead" style="margin:auto">Nilai: ${Math.round(qs / Q.length * 100)}. ${qs === 5 ? "Luar biasa! 🏆" : qs >= 3 ? "Kerja bagus! 👍" : "Pelajari lagi materinya ya 📚"}</p><div class="row"><button class="btn" onclick="quizStart()">🔁 Ulangi Kuis</button><button class="btn pk" onclick="go(9)">Lanjut ke Kesimpulan →</button></div>`; return }
+            const d = Q[qi]; qd = false;
+            q.innerHTML = `<div class="bar"><i style="width:${qi / Q.length * 100}%"></i></div><p class="pl">Soal ${qi + 1} dari ${Q.length}</p><h3 style="text-align:left">${d[0]}</h3><div class="opts">${d[1].map((t, i) => `<button class="opt" onclick="qPick(${i})">${"ABCD"[i]}. ${t}</button>`).join("")}</div><div class="fb" id="qf"></div><div class="row"><button class="btn sm" id="qn" style="display:none" onclick="qi++;quizRender()">${qi === Q.length - 1 ? "Lihat Hasil" : "Soal Berikutnya →"}</button></div>`
+        }
+        function qPick(i) {
+            if (qd) return; qd = true; const d = Q[qi], ok = i === d[2], o = document.querySelectorAll("#quiz .opt"); if (ok) qs++;
+            o.forEach((x, j) => { x.disabled = true; if (j === d[2]) x.classList.add("ok") }); if (!ok) o[i].classList.add("bad");
+            const f = $("qf"); f.className = "fb show"; f.innerHTML = (ok ? "✅ <b>Benar!</b> " : "❌ <b>Kurang tepat.</b> ") + d[3]; $("qn").style.display = "inline-block"
+        }
+        // Navigasi
+        const TT = ["Pembuka", "Tujuan", "Hardware", "Software", "Hubungan", "Kegiatan 1", "Kegiatan 2", "Kegiatan 3", "Kuis", "Kesimpulan"], N = S.length, seen = new Set([0]); let cur = 0;
+        $("dts").innerHTML = TT.map((t, i) => `<button class="dt" title="${t}" aria-label="${t}" onclick="go(${i})"></button>`).join("");
+        function go(i) {
+            if (i < 0 || i >= N) return; S.forEach((s, j) => { s.classList.toggle("on", j === i); s.classList.toggle("prev", j < i) }); S[i].scrollTop = 0;
+            const prev = cur; cur = i; seen.add(i);
+            document.querySelectorAll(".dt").forEach((d, j) => { d.classList.toggle("on", j === i); d.classList.toggle("seen", j !== i && seen.has(j)) });
+            $("pb").style.width = (i + 1) / N * 100 + "%"; $("cnt").textContent = `${i + 1} / ${N}`; $("bp").disabled = i === 0; $("bn").disabled = i === N - 1; clearInterval(ft)
+        }
+        function restart() { seen.clear(); $("done").textContent = ""; document.querySelectorAll(".card.open").forEach(c => c.classList.remove("open")); showStep(-1); k1Init(); k3Init(); quizStart(); document.querySelectorAll("textarea").forEach(t => t.value = ""); go(0) }
+        function finish() { $("done").textContent = "🎉 Terima kasih sudah belajar! Sampai jumpa di pertemuan berikutnya." }
+        addEventListener("keydown", e => { if (!$("mdl").hidden) { if (e.key === "Escape") closeInfo(); return } if (/TEXTAREA|INPUT/.test(e.target.tagName)) return; if (e.key === "ArrowRight" || e.key === "PageDown") go(cur + 1); if (e.key === "ArrowLeft" || e.key === "PageUp") go(cur - 1) });
+        let tx = null; addEventListener("touchstart", e => { tx = e.touches[0].clientX }, { passive: true });
+        addEventListener("touchend", e => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(d) > 80 && $("mdl").hidden && !/TEXTAREA/.test(e.target.tagName)) go(cur + (d < 0 ? 1 : -1)) }, { passive: true });
+        k1Init(); k3Init(); quizStart(); go(0);
+    function showThanks(){document.getElementById("thanks").classList.add("on")}
+function closeThanks(){document.getElementById("thanks").classList.remove("on");go(0)}
+</script>
+
+<div id="thanks" class="thanks">
+  <div class="thanks-card">
+    <div class="thanks-emoji">🙏</div>
+    <h2>Terima kasih!</h2>
+    <button class="btn big pk" onclick="closeThanks()">Kembali ke Awal</button>
+  </div>
+</div>
+</body>
+
+</html>
